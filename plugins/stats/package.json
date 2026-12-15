@@ -1,0 +1,11 @@
+{
+  "name": "@svgframe/plugin-stats",
+  "private": true,
+  "type": "module",
+  "main": "../../dist/plugins/stats/StatsPlugin.js",
+  "contributes": {
+    "commands": [
+      "stats"
+    ]
+  }
+}
