@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { copyFile, mkdtemp, readFile, rm } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { test } from "node:test";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
@@ -21,3 +21,17 @@ for (const key of ["cli-1", "cli-1a"]) {
     }
   });
 }
+
+const modes = [[], ["--config", resolve("plugins.config.json")]];
+
+test("code and config: dir and stats match on a fixed cwd without output files", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "svg-commands-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  await mkdir(join(directory, "docs"));
+  await mkdir(join(directory, "plugins"));
+  await writeFile(join(directory, ".hidden"), "");
+  await writeFile(join(directory, "demo.svg"), "<svg/>");
+  const input = await read("commands.txt");
+  const expected = { output: await read("commands.out"), errors: "", status: 0 };
+  for (const args of modes) assert.deepEqual(await CliHarness.run(input, directory, args), expected);
+});

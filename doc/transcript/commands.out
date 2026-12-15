@@ -1,0 +1,19 @@
+[DIR]  docs
+[DIR]  plugins
+[FILE]  .hidden
+[FILE]  demo.svg
+canvas 800x600 created
+(total 0, containers 0)
+g#cluster created
+circle#c created in g#cluster
+rect#r created
+text#t created in g#cluster
+circle: 1  text: 1  rect: 1  (total 3, containers 1)
+text#t deleted
+[DIR]  docs
+[DIR]  plugins
+[FILE]  .hidden
+[FILE]  demo.svg
+circle: 1  rect: 1  (total 2, containers 1)
+text#t created in g#cluster
+circle: 1  text: 1  rect: 1  (total 3, containers 1)

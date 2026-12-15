@@ -1,0 +1,13 @@
+dir
+init
+stats
+create g cluster
+create circle c 1 2 3 in cluster
+create rect r 0 0 4 5
+create text t 1 2 "hello" in cluster
+stats
+undo
+dir
+stats
+redo
+stats
