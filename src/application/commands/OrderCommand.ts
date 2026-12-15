@@ -9,7 +9,7 @@ export abstract class OrderCommand extends EditCommand {
     const siblings = document.parentOf(this.id)?.children ?? document.children;
     const shape = document.detach(this.id);
     document.insert(shape, location.parentId, this.toFront ? siblings.length - 1 : 0);
-    this.undoMessage = `${shape.tag}#${this.id} order restored`;
-    return `${shape.tag}#${this.id} moved to ${this.toFront ? "front" : "back"}`;
+    this.undoMessage = `${shape.kind}#${this.id} order restored`;
+    return `${shape.kind}#${this.id} moved to ${this.toFront ? "front" : "back"}`;
   }
 }

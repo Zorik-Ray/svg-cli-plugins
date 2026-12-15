@@ -14,7 +14,7 @@ export class CreateCommand extends EditCommand {
   protected override apply(document: SvgDocument): string {
     const shape = this.factory.create(this.type, this.id, this.parameters);
     document.insert(shape, this.parentId);
-    this.undoMessage = `${shape.tag}#${shape.id} deleted`;
-    return `${shape.tag}#${shape.id} created${this.parentId ? ` in g#${this.parentId}` : ""}`;
+    this.undoMessage = `${shape.kind}#${shape.id} deleted`;
+    return `${shape.creationSummary}${this.parentId ? ` in g#${this.parentId}` : ""}`;
   }
 }

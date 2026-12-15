@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ShapeFactory } from "../../src/application/ShapeFactory.js";
+import { standardFactory } from "../support/standardFactory.js";
 import { SvgReader } from "../../src/infrastructure/SvgReader.js";
 
 test("SVG reader imports nested shapes, text content and nonconflicting generated IDs", () => {
-  const result = new SvgReader(new ShapeFactory()).decode(`
+  const result = new SvgReader(standardFactory()).decode(`
     <svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
       <rect x="0" y="0" width="400" height="300" fill="#ffffff"/>
       <text id="t1" x="10" y="290">imported &amp; 中文</text>
@@ -20,7 +20,7 @@ test("SVG reader imports nested shapes, text content and nonconflicting generate
 });
 
 test("invalid XML, duplicate IDs and unsupported shape types are rejected", () => {
-  const reader = new SvgReader(new ShapeFactory());
+  const reader = new SvgReader(standardFactory());
   for (const source of [
     "<svg><rect></svg>",
     '<svg><g id="a"/><circle id="a"/></svg>',
@@ -31,7 +31,7 @@ test("invalid XML, duplicate IDs and unsupported shape types are rejected", () =
 });
 
 test("explicit root and shape IDs containing whitespace cannot enter a document", () => {
-  const reader = new SvgReader(new ShapeFactory());
+  const reader = new SvgReader(standardFactory());
   for (const source of ['<svg id="canvas one"/>', '<svg><g id="node one"/></svg>']) {
     assert.throws(() => reader.decode(source), /id must not contain whitespace/);
   }

@@ -1,7 +1,7 @@
 import type { EditorSession } from "../application/EditorSession.js";
-import type { CommandDispatcher } from "./CommandDispatcher.js";
-import { TreePrinter } from "./TreePrinter.js";
-import { ShowPrinter } from "./ShowPrinter.js";
+import type { CommandDispatcher } from "../cli/CommandDispatcher.js";
+import { TreePrinter } from "../cli/TreePrinter.js";
+import { ShowPrinter } from "../cli/ShowPrinter.js";
 
 export class CliCommands {
   constructor(
@@ -127,12 +127,7 @@ export class CliCommands {
         return { output: [
           ...this.dispatcher.syntaxes(),
           "",
-          "create rect <id> <x> <y> <w> <h> [fill] [in <containerId>]",
-          "create circle <id> <cx> <cy> <r> [fill] [in <containerId>]",
-          "create ellipse <id> <cx> <cy> <rx> <ry> [fill] [in <containerId>]",
-          "create line <id> <x1> <y1> <x2> <y2> [stroke] [in <containerId>]",
-          'create text <id> <x> <y> "content" [in <containerId>]',
-          "create g <id> [in <containerId>]",
+          ...this.dispatcher.shapeSyntaxes(),
           "init/read/save/canvas resize begin a new undo history; tree/show/help/canvas query do not.",
           "Lines beginning with # are comments; quote arguments containing spaces.",
         ] };

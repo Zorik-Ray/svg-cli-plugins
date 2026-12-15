@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { EditorSession } from "../../src/application/EditorSession.js";
-import { ShapeFactory } from "../../src/application/ShapeFactory.js";
+import { standardFactory } from "../support/standardFactory.js";
 import { CommandDispatcher } from "../../src/cli/CommandDispatcher.js";
-import { CliCommands } from "../../src/cli/CliCommands.js";
+import { CliCommands } from "../../src/builtins/CliCommands.js";
 import { SvgReader } from "../../src/infrastructure/SvgReader.js";
 import { SvgWriter } from "../../src/infrastructure/SvgWriter.js";
 import { MemoryStore } from "../support/MemoryStore.js";
 
 test("every applicable course error preserves document, redo, path and IO lock", async () => {
-  const factory = new ShapeFactory();
+  const factory = standardFactory();
   const files = new MemoryStore();
   const session = new EditorSession(factory, new SvgReader(factory), new SvgWriter(), files);
   const dispatcher = new CommandDispatcher(() => { session.requireDocument(); });
@@ -56,7 +56,7 @@ test("every applicable course error preserves document, redo, path and IO lock",
 });
 
 test("failed edits never unlock an IO barrier and nested overflow rolls back every child", async () => {
-  const session = new EditorSession();
+  const session = new EditorSession(standardFactory());
   const dispatcher = new CommandDispatcher(() => { session.requireDocument(); });
   new CliCommands(dispatcher, session);
   await dispatcher.execute("init");

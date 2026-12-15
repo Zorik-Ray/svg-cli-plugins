@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ShapeFactory } from "../../src/application/ShapeFactory.js";
+import { standardFactory } from "../support/standardFactory.js";
 import { HistoryManager } from "../../src/application/HistoryManager.js";
 import { CreateCommand } from "../../src/application/commands/CreateCommand.js";
 import { DeleteCommand } from "../../src/application/commands/DeleteCommand.js";
@@ -10,7 +10,7 @@ import { ScaleCommand } from "../../src/application/commands/ScaleCommand.js";
 import { SetCommand } from "../../src/application/commands/SetCommand.js";
 
 test("creation in a container and subtree deletion each form one undo unit", () => {
-  const factory = new ShapeFactory();
+  const factory = standardFactory();
   const history = new HistoryManager();
   const document = new SvgDocument();
   history.execute(new CreateCommand(factory, "g", "scene", []), document);
@@ -25,7 +25,7 @@ test("creation in a container and subtree deletion each form one undo unit", () 
 });
 
 test("geometry and property undo restore exact values and absent attributes", () => {
-  const factory = new ShapeFactory();
+  const factory = standardFactory();
   const history = new HistoryManager();
   const document = new SvgDocument();
   document.insert(factory.create("rect", "r", ["0.1", "0.2", "3", "4"]));

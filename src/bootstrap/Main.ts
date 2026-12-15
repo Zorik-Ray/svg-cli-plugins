@@ -1,20 +1,19 @@
-import { EditorSession } from "../application/EditorSession.js";
-import { CommandDispatcher } from "../cli/CommandDispatcher.js";
-import { CliCommands } from "../cli/CliCommands.js";
 import { Repl } from "../cli/Repl.js";
-import { ShapeFactory } from "../application/ShapeFactory.js";
-import { SvgReader } from "../infrastructure/SvgReader.js";
-import { SvgWriter } from "../infrastructure/SvgWriter.js";
-import { NodeFileStore } from "../infrastructure/NodeFileStore.js";
+import { EditorHost } from "./EditorHost.js";
 
 class Main {
-  static async run(): Promise<void> {
-    const factory = new ShapeFactory();
-    const session = new EditorSession(factory, new SvgReader(factory), new SvgWriter(), new NodeFileStore());
-    const dispatcher = new CommandDispatcher(() => { session.requireDocument(); });
-    new CliCommands(dispatcher, session);
-    await new Repl(dispatcher).run();
+  static async run(args: string[]): Promise<void> {
+    const host = new EditorHost();
+    if (!args.length) {
+      const { codePlugins } = await import("./CodePlugins.js");
+      for (const installation of codePlugins) await host.loader.install(installation);
+    } else if (args[0] === "--config" && args.length === 2) {
+      await host.loader.configure(args[1]!);
+    } else if (args[0] !== "--builtins" || args.length !== 1) {
+      console.error("error: invalid plugin config");
+    }
+    await new Repl(host.dispatcher).run();
   }
 }
 
-await Main.run();
+await Main.run(process.argv.slice(2));

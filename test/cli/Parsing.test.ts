@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Tokenizer } from "../../src/cli/Tokenizer.js";
 import { CommandDispatcher } from "../../src/cli/CommandDispatcher.js";
-import { CliCommands } from "../../src/cli/CliCommands.js";
+import { CliCommands } from "../../src/builtins/CliCommands.js";
 import { EditorSession } from "../../src/application/EditorSession.js";
-import { ShapeFactory } from "../../src/application/ShapeFactory.js";
+import { standardFactory } from "../support/standardFactory.js";
 import { SvgReader } from "../../src/infrastructure/SvgReader.js";
 import { SvgWriter } from "../../src/infrastructure/SvgWriter.js";
 import { MemoryStore } from "../support/MemoryStore.js";
@@ -42,7 +42,7 @@ test("quoted Windows network paths and literal backslashes retain their exact ch
 });
 
 test("read and save pass quoted network paths to the file store unchanged", async () => {
-  const factory = new ShapeFactory();
+  const factory = standardFactory();
   const files = new MemoryStore();
   const source = String.raw`\\server\共享 目录\source.svg`;
   const target = String.raw`\\server\共享 目录\copy.svg`;

@@ -4,7 +4,7 @@ import { copyFile, mkdtemp, readFile, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { CliHarness } from "../support/CliHarness.js";
-import { ShapeFactory } from "../../src/application/ShapeFactory.js";
+import { standardFactory } from "../support/standardFactory.js";
 import { SvgReader } from "../../src/infrastructure/SvgReader.js";
 
 test("the exact course session continues after expected errors and reads seven imported elements", async () => {
@@ -24,7 +24,7 @@ test("the exact course session continues after expected errors and reads seven i
     assert.match(result.output, /svg \(400x300\)/);
     assert.match(result.output, /rect#rect1 x=0 y=0 w=400 h=300 fill=#ffffff/);
     assert.doesNotMatch(result.output, /svg>/);
-    const saved = new SvgReader(new ShapeFactory()).decode(await readFile(join(directory, "demo.svg"), "utf8")).document;
+    const saved = new SvgReader(standardFactory()).decode(await readFile(join(directory, "demo.svg"), "utf8")).document;
     assert.equal(saved.find("title").toRecord().text, "My Diagram");
     assert.equal(saved.find("c1").toRecord().attributes.cx, "130");
     assert.equal(saved.parentOf("box")?.id, "markers");
@@ -41,7 +41,7 @@ test("the course flowchart produces eight elements with restored node position a
     assert.equal(result.errors, "");
     assert.match(result.output, /saved to flowchart.svg \(8 elements\)/);
     const svg = await readFile(join(directory, "flowchart.svg"), "utf8");
-    const saved = new SvgReader(new ShapeFactory()).decode(svg).document;
+    const saved = new SvgReader(standardFactory()).decode(svg).document;
     assert.equal(saved.count, 8);
     assert.equal(saved.find("process").toRecord().attributes.y, "100");
     assert.equal(saved.find("process-label").toRecord().text, "处理数据 v2");

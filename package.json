@@ -1,8 +1,8 @@
 {
-  "name": "svg-editor",
-  "version": "0.1.0",
+  "name": "svg-cli-plugins",
+  "version": "0.2.0",
   "private": true,
-  "description": "A TypeScript SVG editor for Lab1 Phase 1",
+  "description": "Lab 1 Phase 2 · SVG CLI 插件式重构",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -10,9 +10,11 @@
   "scripts": {
     "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.json",
     "test": "npm run build --silent && node --test \"dist/test/**/*.test.js\"",
-    "cli": "npm run build --silent && node dist/src/bootstrap/Main.js"
+    "cli": "npm run build --silent && node dist/src/bootstrap/Main.js",
+    "metrics": "node scripts/metrics.mjs"
   },
   "devDependencies": {
+    "@babel/parser": "^7.29.20",
     "@types/node": "^26.6.6",
     "typescript": "^7.0.2"
   },

@@ -8,6 +8,8 @@ export class Group extends Shape {
     super(id, "g", {}, [], []);
   }
 
+  get canUngroup(): boolean { return true; }
+
   override get children(): readonly Shape[] {
     return [...this.members];
   }

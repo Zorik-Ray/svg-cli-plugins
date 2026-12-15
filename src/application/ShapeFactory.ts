@@ -1,88 +1,36 @@
-import { Circle } from "../domain/Circle.js";
-import { Ellipse } from "../domain/Ellipse.js";
-import { Group } from "../domain/Group.js";
-import { Line } from "../domain/Line.js";
-import { NumberValue } from "../domain/NumberValue.js";
-import { Rect } from "../domain/Rect.js";
 import type { Shape } from "../domain/Shape.js";
 import type { ShapeRecord } from "../domain/ShapeRecord.js";
-import { Text } from "../domain/Text.js";
-
-interface ShapeDefinition {
-  readonly parameters: readonly string[];
-  readonly optionalStyle?: string;
-  readonly build: (id: string, values: Readonly<Record<string, string>>, text: string) => Shape;
-}
+import type { ShapeProvider } from "./Extensions.js";
+import type { Registry } from "./Registry.js";
 
 export class ShapeFactory {
-  private readonly definitions = new Map<string, ShapeDefinition>([
-    ["rect", {
-      parameters: ["x", "y", "width", "height"],
-      optionalStyle: "fill",
-      build: (id, values) => new Rect(id, NumberValue.parse(values.x ?? "0"), NumberValue.parse(values.y ?? "0"),
-        NumberValue.parse(values.width ?? "0"), NumberValue.parse(values.height ?? "0")),
-    }],
-    ["circle", {
-      parameters: ["cx", "cy", "r"],
-      optionalStyle: "fill",
-      build: (id, values) => new Circle(id, NumberValue.parse(values.cx ?? "0"), NumberValue.parse(values.cy ?? "0"),
-        NumberValue.parse(values.r ?? "0")),
-    }],
-    ["ellipse", {
-      parameters: ["cx", "cy", "rx", "ry"],
-      optionalStyle: "fill",
-      build: (id, values) => new Ellipse(id, NumberValue.parse(values.cx ?? "0"), NumberValue.parse(values.cy ?? "0"),
-        NumberValue.parse(values.rx ?? "0"), NumberValue.parse(values.ry ?? "0")),
-    }],
-    ["line", {
-      parameters: ["x1", "y1", "x2", "y2"],
-      optionalStyle: "stroke",
-      build: (id, values) => new Line(id, NumberValue.parse(values.x1 ?? "0"), NumberValue.parse(values.y1 ?? "0"),
-        NumberValue.parse(values.x2 ?? "0"), NumberValue.parse(values.y2 ?? "0")),
-    }],
-    ["text", {
-      parameters: ["x", "y", "text"],
-      build: (id, values, text) => new Text(id, NumberValue.parse(values.x ?? "0"), NumberValue.parse(values.y ?? "0"), text),
-    }],
-    ["g", {
-      parameters: [],
-      build: (id) => new Group(id),
-    }],
-  ]);
+  constructor(readonly registry: Registry) {}
 
   create(type: string, id: string, parameters: readonly string[]): Shape {
-    const definition = this.definition(type);
-    const required = definition.parameters.length;
-    if (parameters.length < required || parameters.length > required + (definition.optionalStyle ? 1 : 0)) {
-      throw new Error(`invalid parameters for ${type}`);
-    }
-    const values: Record<string, string> = {};
-    definition.parameters.forEach((name, index) => { values[name] = parameters[index]!; });
-    if (definition.optionalStyle && parameters[required] !== undefined) values[definition.optionalStyle] = parameters[required]!;
-    const content = values.text ?? "";
-    delete values.text;
-    const shape = definition.build(id, values, content);
-    shape.importAttributes(values);
-    return shape;
+    const shape = this.provider(type).create(id, parameters);
+    return this.checked(shape, id, type);
   }
 
   fromRecord(record: ShapeRecord): Shape {
-    const definition = this.definition(record.tag);
     const id = record.attributes.id;
     if (!id) throw new Error(`missing id on <${record.tag}>`);
-    const shape = definition.build(id, record.attributes, record.text ?? "");
-    shape.validateContent(record.text ?? "");
-    shape.importAttributes(record.attributes);
-    if (record.children.length) {
-      const group = shape.asGroup();
-      for (const child of record.children) group.insertChild(this.fromRecord(child));
-    }
+    const marker = record.attributes["data-kind"];
+    const type = marker && this.registry.get("shapes", marker) ? marker : record.tag;
+    const provider = this.provider(type);
+    const children = record.children.map((child) => this.fromRecord(child));
+    const shape = provider.read(id, record, children);
+    if (shape.tag !== record.tag) throw new Error(`invalid SVG element for ${type}: ${record.tag}`);
+    return this.checked(shape, id, type);
+  }
+
+  private checked(shape: Shape, id: string, type: string): Shape {
+    if (shape?.id !== id || shape.kind !== type) throw new Error(`invalid shape from provider: ${type}`);
     return shape;
   }
 
-  private definition(type: string): ShapeDefinition {
-    const definition = this.definitions.get(type);
-    if (!definition) throw new Error(`unknown shape type: ${type} (is the plugin loaded?)`);
-    return definition;
+  private provider(type: string): ShapeProvider {
+    const provider = this.registry.get("shapes", type);
+    if (!provider) throw new Error(`unknown shape type: ${type} (is the plugin loaded?)`);
+    return provider;
   }
 }

@@ -6,6 +6,7 @@ export class UngroupCommand extends EditCommand {
 
   protected override apply(document: SvgDocument): string {
     const group = document.requireGroup(this.id);
+    if (!group.canUngroup) throw new Error(`cannot ungroup composite shape: ${this.id}`);
     const location = document.locationOf(this.id);
     if (location.parentId === undefined) throw new Error(`cannot ungroup top-level container: ${this.id}`);
     const children = group.children;

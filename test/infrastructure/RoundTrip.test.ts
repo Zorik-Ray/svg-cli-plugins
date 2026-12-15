@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { DOMParser } from "@xmldom/xmldom";
-import { ShapeFactory } from "../../src/application/ShapeFactory.js";
+import { standardFactory } from "../support/standardFactory.js";
 import { SvgReader } from "../../src/infrastructure/SvgReader.js";
 import { SvgWriter } from "../../src/infrastructure/SvgWriter.js";
 import { Transform } from "../../src/domain/Transform.js";
 
 test("background transform example keeps nested geometry, typography and attributes through round trips", () => {
-  const reader = new SvgReader(new ShapeFactory());
+  const reader = new SvgReader(standardFactory());
   const writer = new SvgWriter();
   const imported = reader.decode(`
     <svg xmlns="http://www.w3.org/2000/svg" width="400" height="200" viewBox="0 0 400 200">
@@ -50,13 +50,13 @@ test("composed positive scales never produce a zero or infinite transform multip
   for (const source of ["scale(1e-200) scale(1e-200)", "scale(1e200) scale(1e200)"]) {
     assert.throws(() => Transform.parse(source), source);
   }
-  const reader = new SvgReader(new ShapeFactory());
+  const reader = new SvgReader(standardFactory());
   const document = reader.decode('<svg><g id="g" transform="translate(1), scale(1e-200)"><rect id="r"/></g></svg>').document;
   assert.deepEqual(reader.decode(new SvgWriter().encode(document)).document.toRecord(), document.toRecord());
 });
 
 test("reader never silently drops unrecognized text or nested elements", () => {
-  const reader = new SvgReader(new ShapeFactory());
+  const reader = new SvgReader(standardFactory());
   for (const source of [
     "<svg>lost<rect id=\"r\"/></svg>",
     "<svg><g id=\"g\">lost</g></svg>",
@@ -66,7 +66,7 @@ test("reader never silently drops unrecognized text or nested elements", () => {
 });
 
 test("SVG prefixes and inherited attribute namespaces survive saving and reparenting", () => {
-  const reader = new SvgReader(new ShapeFactory());
+  const reader = new SvgReader(standardFactory());
   const writer = new SvgWriter();
   const document = reader.decode(`
     <s:svg xmlns:s="http://www.w3.org/2000/svg" xmlns="urn:other" width="400" height="300">

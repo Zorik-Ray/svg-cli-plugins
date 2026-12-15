@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { EditorSession } from "../../src/application/EditorSession.js";
-import { ShapeFactory } from "../../src/application/ShapeFactory.js";
+import { standardFactory } from "../support/standardFactory.js";
 import { SvgReader } from "../../src/infrastructure/SvgReader.js";
 import { SvgWriter } from "../../src/infrastructure/SvgWriter.js";
 
 import { MemoryStore } from "../support/MemoryStore.js";
 
 test("file operations commit document, path and history only on success", async () => {
-  const factory = new ShapeFactory();
+  const factory = standardFactory();
   const files = new MemoryStore();
   const session = new EditorSession(factory, new SvgReader(factory), new SvgWriter(), files);
   session.init();
@@ -40,7 +40,7 @@ test("file operations commit document, path and history only on success", async 
 });
 
 test("root ID collisions fail atomically after read and preserve the current history segment", async () => {
-  const factory = new ShapeFactory();
+  const factory = standardFactory();
   const files = new MemoryStore();
   const session = new EditorSession(factory, new SvgReader(factory), new SvgWriter(), files);
   files.contents.set("root.svg", '<svg id="canvas"><rect id="r"/><circle id="c"/></svg>');
@@ -62,7 +62,7 @@ test("root ID collisions fail atomically after read and preserve the current his
 });
 
 test("unrepresentable imported transforms preserve the existing document, source path and redo", async () => {
-  const factory = new ShapeFactory();
+  const factory = standardFactory();
   const files = new MemoryStore();
   const session = new EditorSession(factory, new SvgReader(factory), new SvgWriter(), files);
   files.contents.set("source.svg", '<svg><rect id="r"/></svg>');

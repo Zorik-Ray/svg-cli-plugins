@@ -13,7 +13,7 @@ export class AddToCommand extends EditCommand {
     const parent = document.parentOf(this.id);
     document.detach(this.id);
     document.insert(shape, this.groupId);
-    this.undoMessage = `${shape.tag}#${this.id} restored into ${parent ? `g#${parent.id}` : "svg"}`;
-    return `${shape.tag}#${this.id} added to g#${this.groupId}`;
+    this.undoMessage = `${shape.kind}#${this.id} restored into ${parent ? `g#${parent.id}` : "svg"}`;
+    return `${shape.kind}#${this.id} added to g#${this.groupId}`;
   }
 }

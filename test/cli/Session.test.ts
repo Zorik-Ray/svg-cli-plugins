@@ -2,18 +2,18 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { EditorSession } from "../../src/application/EditorSession.js";
 import { CommandDispatcher } from "../../src/cli/CommandDispatcher.js";
-import { CliCommands } from "../../src/cli/CliCommands.js";
-import { ShapeFactory } from "../../src/application/ShapeFactory.js";
+import { CliCommands } from "../../src/builtins/CliCommands.js";
+import { standardFactory } from "../support/standardFactory.js";
 import { CreateCommand } from "../../src/application/commands/CreateCommand.js";
 
 test("init and canvas obey defaults, document guard and history boundaries", async () => {
-  const session = new EditorSession();
+  const session = new EditorSession(standardFactory());
   const dispatcher = new CommandDispatcher(() => { session.requireDocument(); });
   new CliCommands(dispatcher, session);
   assert.equal((await dispatcher.execute("canvas")).error, "no document. use 'init' or 'read' first");
   assert.deepEqual((await dispatcher.execute("init")).output, ["canvas 800x600 created"]);
   assert.equal((await dispatcher.execute("undo")).error, "undo not allowed after io command");
-  session.edit(new CreateCommand(new ShapeFactory(), "g", "scene", []));
+  session.edit(new CreateCommand(standardFactory(), "g", "scene", []));
   const state = session.state();
   await dispatcher.execute("canvas");
   assert.deepEqual(session.state(), state);
@@ -25,7 +25,7 @@ test("init and canvas obey defaults, document guard and history boundaries", asy
 });
 
 test("tree includes geometry, subtree queries and show expose details without touching history", async () => {
-  const session = new EditorSession();
+  const session = new EditorSession(standardFactory());
   const dispatcher = new CommandDispatcher(() => { session.requireDocument(); });
   new CliCommands(dispatcher, session);
   for (const command of ["init", "create g scene", 'create text title 20 40 "My Diagram" in scene']) {
@@ -45,7 +45,7 @@ test("tree includes geometry, subtree queries and show expose details without to
 });
 
 test("show reads a container's own properties without serializing its descendants", (context) => {
-  const session = new EditorSession();
+  const session = new EditorSession(standardFactory());
   session.init();
   session.create("g", "scene", []);
   session.create("rect", "r", ["1", "2", "3", "4"], "scene");
@@ -64,7 +64,7 @@ test("show reads a container's own properties without serializing its descendant
 });
 
 test("all six create types accept in and editing commands preserve failure state", async () => {
-  const session = new EditorSession();
+  const session = new EditorSession(standardFactory());
   const dispatcher = new CommandDispatcher(() => { session.requireDocument(); });
   new CliCommands(dispatcher, session);
   await dispatcher.execute("init");

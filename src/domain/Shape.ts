@@ -20,6 +20,10 @@ export abstract class Shape {
     this.updateGeometry(geometry);
   }
 
+  get kind(): string { return this.tag; }
+
+  get creationSummary(): string { return `${this.kind}#${this.id} created`; }
+
   get children(): readonly Shape[] {
     return [];
   }

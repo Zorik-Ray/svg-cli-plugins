@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ShapeFactory } from "../../src/application/ShapeFactory.js";
+import { standardFactory } from "../support/standardFactory.js";
 
 test("one factory creates all six types from CLI and SVG records", () => {
-  const factory = new ShapeFactory();
+  const factory = standardFactory();
   const cases: readonly [string, readonly string[]][] = [
     ["rect", ["1", "2", "3", "4", "#fff"]],
     ["circle", ["1", "2", "3"]],
@@ -22,7 +22,7 @@ test("one factory creates all six types from CLI and SVG records", () => {
 });
 
 test("shape IDs preserve case and Unicode while rejecting whitespace", () => {
-  const factory = new ShapeFactory();
+  const factory = standardFactory();
   for (const id of ["node A", "node\tA", "node\nA", "node\rA"]) {
     assert.throws(() => factory.create("g", id, []), /id must not contain whitespace/);
   }
@@ -32,7 +32,7 @@ test("shape IDs preserve case and Unicode while rejecting whitespace", () => {
 });
 
 test("set allows exactly the shared and per-type attribute whitelist", () => {
-  const factory = new ShapeFactory();
+  const factory = standardFactory();
   const cases: readonly [string, readonly string[], readonly string[]][] = [
     ["rect", ["0", "0", "10", "20"], ["x", "y", "width", "height"]],
     ["circle", ["0", "0", "10"], ["cx", "cy", "r"]],
@@ -57,7 +57,7 @@ test("set allows exactly the shared and per-type attribute whitelist", () => {
 });
 
 test("scale multiplies every declared geometry attribute for all leaf types", () => {
-  const factory = new ShapeFactory();
+  const factory = standardFactory();
   const cases: readonly [string, readonly string[]][] = [
     ["rect", ["1", "2", "3", "4"]], ["circle", ["1", "2", "3"]],
     ["ellipse", ["1", "2", "3", "4"]], ["line", ["1", "2", "3", "4"]],

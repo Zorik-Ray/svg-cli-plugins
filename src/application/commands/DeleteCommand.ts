@@ -8,7 +8,7 @@ export class DeleteCommand extends EditCommand {
     const shape = document.find(this.id);
     const parent = document.parentOf(this.id);
     document.detach(this.id);
-    this.undoMessage = `${shape.tag}#${this.id} restored into ${parent ? `g#${parent.id}` : "svg"}`;
-    return `${shape.tag}#${this.id} deleted`;
+    this.undoMessage = `${shape.kind}#${this.id} restored into ${parent ? `g#${parent.id}` : "svg"}`;
+    return `${shape.kind}#${this.id} deleted`;
   }
 }

@@ -3,7 +3,8 @@ import { NumberValue } from "../domain/NumberValue.js";
 import type { LineResult } from "./LineExecutor.js";
 import { HistoryManager } from "./HistoryManager.js";
 import type { EditCommand } from "./commands/EditCommand.js";
-import { ShapeFactory } from "./ShapeFactory.js";
+import type { ShapeRecord } from "../domain/ShapeRecord.js";
+import type { ShapeFactory } from "./ShapeFactory.js";
 import { CreateCommand } from "./commands/CreateCommand.js";
 import { DeleteCommand } from "./commands/DeleteCommand.js";
 import { MoveCommand } from "./commands/MoveCommand.js";
@@ -21,12 +22,13 @@ import type { SvgDecoder } from "./ports/SvgDecoder.js";
 import type { FileStore } from "./ports/FileStore.js";
 
 export class EditorSession {
+  private saved?: ShapeRecord;
   private document?: SvgDocument;
   private sourcePath?: string;
   private readonly history = new HistoryManager();
 
   constructor(
-    private readonly factory = new ShapeFactory(),
+    private readonly factory: ShapeFactory,
     private readonly decoder?: SvgDecoder,
     private readonly encoder?: SvgEncoder,
     private readonly files?: FileStore,
@@ -44,6 +46,7 @@ export class EditorSession {
   init(width = "800", height = "600"): LineResult {
     const candidate = new SvgDocument(NumberValue.parse(width), NumberValue.parse(height));
     this.document = candidate;
+    this.saved = candidate.toRecord();
     this.sourcePath = undefined;
     this.history.barrier();
     return { output: [`canvas ${candidate.width}x${candidate.height} created`] };
@@ -62,6 +65,7 @@ export class EditorSession {
     const source = await this.files.read(file);
     const imported = this.decoder.decode(source);
     this.document = imported.document;
+    this.saved = imported.document.toRecord();
     this.sourcePath = file;
     this.history.barrier();
     return { output: [`read ${file} (${imported.document.count} elements)`], warnings: imported.warnings };
@@ -74,6 +78,7 @@ export class EditorSession {
     if (!this.files || !this.encoder) throw new Error("SVG writing is not configured");
     const content = this.encoder.encode(document);
     await this.files.write(target, content);
+    this.saved = document.toRecord();
     this.history.barrier();
     return { output: [`saved to ${target} (${document.count} elements)`] };
   }
@@ -93,7 +98,9 @@ export class EditorSession {
   scale(id: string, factor: string): LineResult {
     return this.edit(new ScaleCommand(id, NumberValue.parse(factor)));
   }
-  set(id: string, name: string, value: string): LineResult { return this.edit(new SetCommand(id, name, value)); }
+  set(id: string, name: string, value: string): LineResult {
+    return this.edit(new SetCommand(id, name, value, this.factory.registry.all("attributes")));
+  }
   group(id: string, members: readonly string[]): LineResult { return this.edit(new GroupCommand(id, members)); }
   ungroup(id: string): LineResult { return this.edit(new UngroupCommand(id)); }
   addto(groupId: string, id: string): LineResult { return this.edit(new AddToCommand(groupId, id)); }
@@ -102,11 +109,31 @@ export class EditorSession {
 
   tree(id?: string): TreeNode {
     const document = this.requireDocument();
-    if (id !== undefined) return this.describeNode(document.find(id));
-    return {
-      summary: `svg (${document.width}x${document.height})`,
-      children: document.children.map((shape) => this.describeNode(shape)),
+    const decorators = this.factory.registry.all("decorators");
+    const baseline = new Map<string, ShapeRecord>();
+    const index = (node: ShapeRecord): void => {
+      if (node.attributes.id) baseline.set(node.attributes.id, node);
+      node.children.forEach(index);
     };
+    if (decorators.length && this.saved) index(this.saved);
+
+    const describe = (record: ShapeRecord, shape?: Shape): TreeNode => {
+      const kind = shape?.kind ?? "svg";
+      const summary = shape?.describe() ?? `svg (${document.width}x${document.height})`;
+      const saved = shape ? baseline.get(shape.id) : this.saved;
+      const labels = decorators.map((decorator) => {
+        const suffix = decorator.suffix({ kind, id: shape?.id, record, saved });
+        if (typeof suffix !== "string" || /[\r\n]/.test(suffix)) throw new Error("invalid tree suffix");
+        return suffix;
+      });
+      return {
+        summary: [summary, ...labels.filter(Boolean)].join(" "),
+        children: record.children.map((child) => describe(child, document.find(child.attributes.id!))),
+      };
+    };
+    if (id === undefined) return describe(document.toRecord());
+    const shape = document.find(id);
+    return describe(shape.toRecord(), shape);
   }
 
   show(id: string): ShapeDetails {
@@ -127,9 +154,5 @@ export class EditorSession {
   redo(): LineResult {
     this.requireDocument();
     return { output: [this.history.redo()] };
-  }
-
-  private describeNode(shape: Shape): TreeNode {
-    return { summary: shape.describe(), children: shape.children.map((child) => this.describeNode(child)) };
   }
 }
