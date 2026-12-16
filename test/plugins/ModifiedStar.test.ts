@@ -1,0 +1,51 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import plugin from "../../plugins/modified-star/ModifiedStarPlugin.js";
+import manifest from "../../plugins/modified-star/package.json" with { type: "json" };
+import { EditorHost } from "../../src/bootstrap/EditorHost.js";
+import { MemoryStore } from "../support/MemoryStore.js";
+
+test("content comparison ignores XML attribute order but detects child order and missing baselines", () => {
+  const a = { tag: "g", attributes: { id: "a", fill: "red" }, children: [] };
+  const b = { ...a, attributes: { id: "b", fill: "red" } };
+  const record = { ...a, children: [a, b] };
+  assert.equal(plugin.suffix({ kind: "g", record }), "*");
+  assert.equal(plugin.suffix({ kind: "g", record, saved: { ...record, attributes: { fill: "red", id: "a" } } }), "");
+  assert.equal(plugin.suffix({ kind: "g", record, saved: { ...record, children: [b, a] } }), "*");
+});
+
+test("star alone tracks edits, successful/failed saves, ancestor propagation, undo, redo and read", async () => {
+  const files = new MemoryStore();
+  const host = new EditorHost(files);
+  await host.loader.install({ manifest, plugin });
+  const s = host.session;
+  s.init();
+  const dirty = (id?: string) => s.tree(id).summary.endsWith(" *");
+  assert.equal(dirty(), false);
+  s.create("g", "p", []);
+  s.create("text", "t", ["1", "2", "original"], "p");
+  s.create("g", "sibling", []);
+  assert.ok(dirty() && dirty("p") && dirty("t"));
+  await s.save("test.svg");
+  const clean = s.tree();
+  assert.ok(!dirty() && !dirty("p") && !dirty("t"));
+  s.set("t", "text", "updated");
+  assert.ok(dirty() && dirty("p") && dirty("t") && !dirty("sibling"));
+  const edited = s.tree();
+  files.failWrites = true;
+  await assert.rejects(s.save("test.svg"), /cannot write/);
+  assert.deepEqual(s.tree(), edited);
+  s.undo();
+  assert.deepEqual(s.tree(), clean);
+  s.redo();
+  assert.deepEqual(s.tree(), edited);
+  await s.read("test.svg");
+  assert.deepEqual(s.tree(), clean);
+  s.delete("t");
+  assert.ok(dirty("p") && dirty());
+  s.undo();
+  s.front("p");
+  assert.ok(dirty() && !dirty("p"));
+  s.undo();
+  assert.deepEqual(s.tree(), clean);
+});

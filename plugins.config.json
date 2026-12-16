@@ -3,6 +3,7 @@
     { "module": "./plugins/stats" },
     { "module": "./plugins/dir" },
     { "module": "./plugins/box" },
-    { "module": "./plugins/box-label" }
+    { "module": "./plugins/box-label" },
+    { "module": "./plugins/modified-star" }
   ]
 }
