@@ -6,6 +6,9 @@ import { basename } from "node:path";
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
 const [base = "final", head = git("tag", "--list", "p2").trim() || "HEAD"] = process.argv.slice(2);
 const roles = {
+  Box: "复合分组、必要部件保护与深复制", BoxProvider: "创建和读回带标题矩形",
+  BoxAttributes: "转发填色与标题修改", BoxPlugin: "注册复合图形及属性处理器",
+  BoxLabelPlugin: "按领域类型追加 (box)", ModifiedStarPlugin: "比较保存快照并标注子树差异",
   StatsCommand: "按深度优先顺序统计图形", StatsPlugin: "注册统计命令",
   DirCommand: "目录排序与格式化", DirPlugin: "注入目录适配器并注册命令",
   Directory: "目录访问接口", NodeDirectory: "适配 Node 目录读取 API",

@@ -1,23 +1,29 @@
-# CLI 度量 · final → HEAD
+# CLI 度量 · final → p2
 
 统计两个 Git 版本的 `src/` 和 `plugins/` 运行时 TypeScript 源文件。按物理行计数，计入文件内部空行和注释。
 装配处为 `src/bootstrap/`，插件为 `src/builtins/` 和 `plugins/`，其余 `src/` 归入内核。测试、依赖、构建产物和度量脚本单独排除。VS Code 扩展位于独立仓库。
 
 圈复杂度 CC 由 Babel TypeScript 语法树计算。每个有实现的函数或方法（含回调）计 1，if、循环、非默认 case、catch、三元表达式和短路逻辑运算各加 1。文件值为上述各项之和。
 
-| 类别 | final 行数 | HEAD 行数 | 行数增量 | final CC | HEAD CC | CC 增量 |
+| 类别 | final 行数 | p2 行数 | 行数增量 | final CC | p2 CC | CC 增量 |
 |---|---:|---:|---:|---:|---:|---:|
 | 内核 | 1528 | 1499 | -29 | 430 | 428 | -2 |
-| 装配处 | 20 | 205 | 185 | 2 | 63 | 61 |
-| 插件 | 0 | 302 | 302 | 0 | 76 | 76 |
-| 合计 | 1548 | 2006 | 458 | 432 | 567 | 135 |
+| 装配处 | 20 | 214 | 194 | 2 | 63 | 61 |
+| 插件 | 0 | 459 | 459 | 0 | 121 | 121 |
+| 合计 | 1548 | 2172 | 624 | 432 | 612 | 180 |
 
-| 文件 | 职责 | 类别 | final 行 | HEAD 行 | final CC | HEAD CC | ΔCC |
+| 文件 | 职责 | 类别 | final 行 | p2 行 | final CC | p2 CC | ΔCC |
 |---|---|---|---:|---:|---:|---:|---:|
+| `plugins/box-label/BoxLabelPlugin.ts` | 按领域类型追加 (box) | 插件 | 0 | 13 | 0 | 3 | 3 |
+| `plugins/box/Box.ts` | 复合分组、必要部件保护与深复制 | 插件 | 0 | 52 | 0 | 17 | 17 |
+| `plugins/box/BoxAttributes.ts` | 转发填色与标题修改 | 插件 | 0 | 26 | 0 | 8 | 8 |
+| `plugins/box/BoxPlugin.ts` | 注册复合图形及属性处理器 | 插件 | 0 | 12 | 0 | 1 | 1 |
+| `plugins/box/BoxProvider.ts` | 创建和读回带标题矩形 | 插件 | 0 | 30 | 0 | 4 | 4 |
 | `plugins/dir/DirCommand.ts` | 目录排序与格式化 | 插件 | 0 | 30 | 0 | 13 | 13 |
 | `plugins/dir/DirPlugin.ts` | 注入目录适配器并注册命令 | 插件 | 0 | 11 | 0 | 1 | 1 |
 | `plugins/dir/Directory.ts` | 目录访问接口 | 插件 | 0 | 9 | 0 | 0 | 0 |
 | `plugins/dir/NodeDirectory.ts` | 适配 Node 目录读取 API | 插件 | 0 | 11 | 0 | 3 | 3 |
+| `plugins/modified-star/ModifiedStarPlugin.ts` | 比较保存快照并标注子树差异 | 插件 | 0 | 24 | 0 | 12 | 12 |
 | `plugins/stats/StatsCommand.ts` | 按深度优先顺序统计图形 | 插件 | 0 | 29 | 0 | 7 | 7 |
 | `plugins/stats/StatsPlugin.ts` | 注册统计命令 | 插件 | 0 | 10 | 0 | 1 | 1 |
 | `src/application/EditorSession.ts` | 文档、历史和查询协调 | 内核 | 135 | 158 | 36 | 45 | 9 |
@@ -42,7 +48,7 @@
 | `src/application/ports/FileStore.ts` | 文件访问端口 | 内核 | 4 | 4 | 0 | 0 | 0 |
 | `src/application/ports/SvgDecoder.ts` | SVG 解码端口 | 内核 | 10 | 10 | 0 | 0 | 0 |
 | `src/application/ports/SvgEncoder.ts` | SVG 编码端口 | 内核 | 5 | 5 | 0 | 0 | 0 |
-| `src/bootstrap/CodePlugins.ts` | 代码装配清单 | 装配处 | 0 | 10 | 0 | 0 | 0 |
+| `src/bootstrap/CodePlugins.ts` | 代码装配清单 | 装配处 | 0 | 19 | 0 | 0 | 0 |
 | `src/bootstrap/EditorHost.ts` | 组装会话、注册表和适配器 | 装配处 | 0 | 27 | 0 | 3 | 3 |
 | `src/bootstrap/Main.ts` | 选择启动方式并运行 REPL | 装配处 | 20 | 19 | 2 | 7 | 5 |
 | `src/bootstrap/loader/PluginLoader.ts` | 解析模块、校验清单和提交注册 | 装配处 | 0 | 149 | 0 | 53 | 53 |
