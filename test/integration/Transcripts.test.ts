@@ -50,3 +50,25 @@ test("configured dir alone stays usable after loading errors, disabled commands 
   assert.match(result.output, /^dir$/m);
   assert.doesNotMatch(result.output, /^stats$/m);
 });
+
+test("flowchart B: both assemblies match the transcript and save identical SVG bytes", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "svg-box-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const file = join(directory, "flowchart-box.svg");
+  const input = await read("cli-1b.txt");
+  const expected = { output: await read("cli-1b.out"), errors: "", status: 0 };
+  let first: Buffer | undefined;
+  for (const args of modes) {
+    assert.deepEqual(await CliHarness.run(input, directory, args), expected);
+    const bytes = await readFile(file);
+    if (first) assert.deepEqual(bytes, first);
+    first = bytes;
+    assert.equal(bytes.toString().match(/data-kind="box"/g)?.length, 2);
+    const result = await CliHarness.run("read flowchart-box.svg\nstats\nset n2 label check\n", directory, args);
+    assert.equal(result.status, 0);
+    assert.equal(result.errors, "");
+    assert.match(result.output, /rect: 2  text: 2  line: 1  \(total 5, containers 3\)/);
+    assert.match(result.output, /box#n2 label updated: "check"/);
+    await rm(file);
+  }
+});
