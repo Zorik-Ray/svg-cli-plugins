@@ -72,3 +72,27 @@ test("flowchart B: both assemblies match the transcript and save identical SVG b
     await rm(file);
   }
 });
+
+test("individual decorators, declared order, saved content and fallback with no box provider", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "svg-labels-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const config = join(directory, "plugins.json");
+  const run = async (names: string[], input: string) => {
+    await writeFile(config, JSON.stringify({ plugins: names.map(name => ({ module: resolve("plugins", name) })) }));
+    const result = await CliHarness.run(input, directory, ["--config", config]);
+    assert.equal(result.status, 0);
+    assert.equal(result.errors, "");
+    return result.output;
+  };
+  const create = 'init\ncreate box n 0 0 30 20 "title"\ntree n\n';
+  assert.match(await run(["box"], create), /^g#n$/m);
+  assert.match(await run(["box", "box-label"], create), /^g#n \(box\)$/m);
+  assert.match(await run(["box", "modified-star"], create), /^g#n \*$/m);
+  const output = await run(["box", "modified-star", "box-label"], create +
+    "save tagged.svg\nset n fill red\ntree n\nundo\ntree n\nredo\ntree n\n");
+  assert.deepEqual(output.split("\n").filter(line => line.startsWith("g#n")),
+    ["g#n * (box)", "g#n * (box)", "g#n (box)", "g#n * (box)"]);
+  const fallback = await run(["box-label", "modified-star"], "read tagged.svg\ntree n\n");
+  assert.match(fallback, /^g#n$/m);
+  assert.match(fallback, /text#n-label .*"title"/);
+});
