@@ -1,3 +1,38 @@
+# Lab 1 Phase 2 · CLI 框架与命令插件
+
+本阶段对应作业第二部分的「框架可扩展」与「命令插件完成」两个节点。Phase 1 的实验报告保留在本文后半部分。[原始基线](https://github.com/Zorik-Ray/svg-cli-plugins/tree/final) · [当前度量](../docs/metrics/README.md)
+
+## 扩展点清单
+
+四类接口位于 [Extensions.ts](../src/application/Extensions.ts)。宿主通过 [EditorHost](../src/bootstrap/EditorHost.ts) 装配六种基础图形、内置命令、会话与注册表。插件通过 `PluginContext.register` 注册实例。
+
+| 扩展点 | 调用位置与行为 |
+|---|---|
+| `ShapeProvider` | `ShapeFactory.ts` 的 `create` 与 `fromRecord` 调用已注册的提供者。`StandardShapes` 注册六种图形。未知类型报 `unknown shape type`，返回的 ID 或类型有误时拒绝创建 |
+| `Command` | `CommandDispatcher.ts` 的 `execute` 按名称调用 `run`。内置表与 `stats`、`dir` 共用注册表。缺失时报 `unknown command`，非法结果报 `invalid command result` |
+| `AttributeHandler` | `SetCommand.ts` 的 `apply` 先收集命中项。缺省走原白名单，多重命中报 `ambiguous attribute` |
+| `TreeDecorator` | `EditorSession.ts` 的 `tree` 按注册顺序拼接非空 `suffix`。无标签时保留原行，跨行或非字符串后缀报 `invalid tree suffix` |
+
+## 两种装配与目录适配器
+
+代码装配由 [CodePlugins.ts](../src/bootstrap/CodePlugins.ts) 导入清单和默认实例。配置装配从 [plugins.config.json](../plugins.config.json) 依次加载 `plugins` 数组中的模块。相对路径以配置文件所在目录为基准，包名按 Node 规则解析。`enabled: false` 跳过该项，`options` 默认 `{}`，作为 `activate` 的第二个参数。配置结构错误时仅装配内置能力。
+
+[StatsCommand](../plugins/stats/StatsCommand.ts) 通过文档记录依次访问画布子树，`g` 计入容器，按首次出现顺序累计叶子。[DirCommand](../plugins/dir/DirCommand.ts) 是适配器模式的客户端。目标接口 `Directory` 提供 `cwd()` 与 `list(path)`，[NodeDirectory](../plugins/dir/NodeDirectory.ts) 把 `process.cwd()` 和 `readdir` 的 `Dirent` 转成命令需要的名称与目录标志。目录在前，各组按字符串升序排列，保留隐藏项，符号链接等特殊项按 `[FILE]` 显示。两个命令都跳过编辑历史。
+
+## 已确定的设计决策
+
+**ADR 1 · 注册事务。** 两种装配共用 `PluginLoader.install`。每个包先向独立临时表注册，激活成功后按类别和名称核对 `package.json` 的 `contributes`，缺省类别为空。重复、清单不符或激活失败时丢弃该包的暂存项，保留已装入的插件并继续加载。[加载器测试](../test/integration/Loader.test.ts)
+
+**ADR 2 · 属性处理事务。** `handles` 接收冻结的 ID、元素名和领域类型。唯一命中时 `apply` 通过公开图形接口修改目标并返回执行与撤销文案。多重命中时拒绝执行。`EditCommand` 用前后快照将一次 `set` 作为一个撤销单元，失败后恢复原文档。`HistoryManager` 只在成功后改变历史栈。[多部件事务测试](../test/application/Extensions.test.ts)
+
+## 测试与 AI 协作记录
+
+在仓库根目录执行 `npm ci` 和 `npm test`。`Transcripts.test.ts` 分别校验原始输出与错误流，并在固定临时目录回放两种装配的 `stats` 和 `dir`。命令输入和预期结果见 [doc/transcript](transcript/)。单独验证命令可在构建后执行 `node --test dist/test/plugins/Stats.test.js` 或 `node --test dist/test/plugins/Dir.test.js`。
+
+复核 AI 生成的 `stats` 测试时，初版预期把 `rect` 放在 `text` 前。按嵌套树实际子节点顺序核对后，修正为 `circle`、`text`、`rect`，并用 `back` 验证重排后的首次出现顺序。核验配置装配时，另用 `main` 指向包外编译目录的测试包，验证加载器以安装目录的清单为准。
+
+---
+
 # Lab1 Phase 1：SVG 命令行编辑器
 
 ## 架构方案

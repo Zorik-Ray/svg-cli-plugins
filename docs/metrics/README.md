@@ -7,20 +7,26 @@
 
 | 类别 | final 行数 | HEAD 行数 | 行数增量 | final CC | HEAD CC | CC 增量 |
 |---|---:|---:|---:|---:|---:|---:|
-| 内核 | 1528 | 1491 | -37 | 430 | 421 | -9 |
-| 装配处 | 20 | 186 | 166 | 2 | 52 | 50 |
-| 插件 | 0 | 202 | 202 | 0 | 51 | 51 |
-| 合计 | 1548 | 1879 | 331 | 432 | 524 | 92 |
+| 内核 | 1528 | 1499 | -29 | 430 | 428 | -2 |
+| 装配处 | 20 | 205 | 185 | 2 | 63 | 61 |
+| 插件 | 0 | 302 | 302 | 0 | 76 | 76 |
+| 合计 | 1548 | 2006 | 458 | 432 | 567 | 135 |
 
 | 文件 | 职责 | 类别 | final 行 | HEAD 行 | final CC | HEAD CC | ΔCC |
 |---|---|---|---:|---:|---:|---:|---:|
+| `plugins/dir/DirCommand.ts` | 目录排序与格式化 | 插件 | 0 | 30 | 0 | 13 | 13 |
+| `plugins/dir/DirPlugin.ts` | 注入目录适配器并注册命令 | 插件 | 0 | 11 | 0 | 1 | 1 |
+| `plugins/dir/Directory.ts` | 目录访问接口 | 插件 | 0 | 9 | 0 | 0 | 0 |
+| `plugins/dir/NodeDirectory.ts` | 适配 Node 目录读取 API | 插件 | 0 | 11 | 0 | 3 | 3 |
+| `plugins/stats/StatsCommand.ts` | 按深度优先顺序统计图形 | 插件 | 0 | 29 | 0 | 7 | 7 |
+| `plugins/stats/StatsPlugin.ts` | 注册统计命令 | 插件 | 0 | 10 | 0 | 1 | 1 |
 | `src/application/EditorSession.ts` | 文档、历史和查询协调 | 内核 | 135 | 158 | 36 | 45 | 9 |
-| `src/application/Extensions.ts` | 扩展点和插件公开契约 | 内核 | 0 | 57 | 0 | 0 | 0 |
+| `src/application/Extensions.ts` | 扩展点和插件公开契约 | 内核 | 0 | 58 | 0 | 0 | 0 |
 | `src/application/HistoryManager.ts` | 编辑历史和 IO 屏障 | 内核 | 50 | 50 | 9 | 9 | 0 |
 | `src/application/Inspection.ts` | 查询结果类型 | 内核 | 10 | 10 | 0 | 0 | 0 |
 | `src/application/LineExecutor.ts` | 行执行协议 | 内核 | 9 | 9 | 0 | 0 | 0 |
 | `src/application/Registry.ts` | 分类存储及原子合并扩展 | 内核 | 0 | 48 | 0 | 24 | 24 |
-| `src/application/ShapeFactory.ts` | 图形创建与读回分派 | 内核 | 88 | 36 | 39 | 13 | -26 |
+| `src/application/ShapeFactory.ts` | 图形创建与读回分派 | 内核 | 88 | 37 | 39 | 14 | -25 |
 | `src/application/commands/AddToCommand.ts` | 调整归属 | 内核 | 19 | 19 | 5 | 5 | 0 |
 | `src/application/commands/BackCommand.ts` | 置后 | 内核 | 5 | 5 | 1 | 1 | 0 |
 | `src/application/commands/CreateCommand.ts` | 新建图形 | 内核 | 20 | 20 | 3 | 3 | 0 |
@@ -31,21 +37,21 @@
 | `src/application/commands/MoveCommand.ts` | 平移 | 内核 | 14 | 14 | 2 | 2 | 0 |
 | `src/application/commands/OrderCommand.ts` | 同级重排 | 内核 | 15 | 15 | 5 | 5 | 0 |
 | `src/application/commands/ScaleCommand.ts` | 缩放 | 内核 | 13 | 13 | 2 | 2 | 0 |
-| `src/application/commands/SetCommand.ts` | 属性设置 | 内核 | 18 | 35 | 5 | 10 | 5 |
+| `src/application/commands/SetCommand.ts` | 属性设置 | 内核 | 18 | 39 | 5 | 11 | 6 |
 | `src/application/commands/UngroupCommand.ts` | 解散容器 | 内核 | 17 | 18 | 4 | 5 | 1 |
 | `src/application/ports/FileStore.ts` | 文件访问端口 | 内核 | 4 | 4 | 0 | 0 | 0 |
 | `src/application/ports/SvgDecoder.ts` | SVG 解码端口 | 内核 | 10 | 10 | 0 | 0 | 0 |
 | `src/application/ports/SvgEncoder.ts` | SVG 编码端口 | 内核 | 5 | 5 | 0 | 0 | 0 |
-| `src/bootstrap/CodePlugins.ts` | 代码装配清单 | 装配处 | 0 | 4 | 0 | 0 | 0 |
+| `src/bootstrap/CodePlugins.ts` | 代码装配清单 | 装配处 | 0 | 10 | 0 | 0 | 0 |
 | `src/bootstrap/EditorHost.ts` | 组装会话、注册表和适配器 | 装配处 | 0 | 27 | 0 | 3 | 3 |
 | `src/bootstrap/Main.ts` | 选择启动方式并运行 REPL | 装配处 | 20 | 19 | 2 | 7 | 5 |
-| `src/bootstrap/loader/PluginLoader.ts` | 解析模块、校验清单和提交注册 | 装配处 | 0 | 136 | 0 | 42 | 42 |
+| `src/bootstrap/loader/PluginLoader.ts` | 解析模块、校验清单和提交注册 | 装配处 | 0 | 149 | 0 | 53 | 53 |
 | `src/builtins/CliCommands.ts` | 内置命令语法和执行绑定 | 插件 | 0 | 137 | 0 | 29 | 29 |
 | `src/builtins/StandardShape.ts` | 标准图形创建和导入 | 插件 | 0 | 33 | 0 | 13 | 13 |
 | `src/builtins/StandardShapes.ts` | 注册六个标准图形提供者 | 插件 | 0 | 32 | 0 | 9 | 9 |
 | `src/cli/Arguments.ts` | 命令参数计数与访问 | 内核 | 20 | 20 | 8 | 8 | 0 |
 | `src/cli/CliCommands.ts` | 内置命令语法和执行绑定 | 内核 | 142 | 0 | 29 | 0 | -29 |
-| `src/cli/CommandDispatcher.ts` | 命令查找、前置条件与异常转换 | 内核 | 39 | 44 | 12 | 16 | 4 |
+| `src/cli/CommandDispatcher.ts` | 命令查找、前置条件与异常转换 | 内核 | 39 | 46 | 12 | 21 | 9 |
 | `src/cli/Repl.ts` | 逐行执行、输出和中断处理 | 内核 | 47 | 47 | 12 | 12 | 0 |
 | `src/cli/ShowPrinter.ts` | 属性列表排版 | 内核 | 11 | 11 | 3 | 3 | 0 |
 | `src/cli/Tokenizer.ts` | 逐行分词与引号处理 | 内核 | 40 | 40 | 12 | 12 | 0 |
