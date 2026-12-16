@@ -2,9 +2,9 @@
 
 Lab 1 Phase 2 · 第二部分
 
-SVG 命令行编辑器提供四个扩展点、两种装配方式和 `stats`、`dir` 两个命令插件。`final` 指向 Phase 1 原始提交 `ad72066`，用于回归和度量。
+SVG 命令行编辑器提供四个扩展点、两种装配方式、`stats`、`dir`、`box` 及两种树标签。`final` 指向 Phase 1 原始提交 `ad72066`，用于回归和度量。
 
-[实验报告与接口说明](doc/README.md) · [Phase 1 原版](https://github.com/Zorik-Ray/svg-cli-plugins/tree/final) · [会话样例](doc/transcript/) · [阶段度量](docs/metrics/README.md)
+[快速验收](doc/acceptance.md) · [实验报告与接口说明](doc/README.md) · [Phase 1 原版](https://github.com/Zorik-Ray/svg-cli-plugins/tree/final) · [会话样例](doc/transcript/) · [代码度量](docs/metrics/README.md)
 
 ## 运行
 
@@ -21,9 +21,10 @@ node dist/src/bootstrap/Main.js
 ```text
 dir
 init
-create g scene
-create rect frame 0 0 120 60 in scene
-create text title 10 35 "开始" in scene
+create box n1 120 100 160 60 "开始"
+set n1 fill #f5a623
+set n1 label "处理数据 v2"
+tree
 stats
 ```
 

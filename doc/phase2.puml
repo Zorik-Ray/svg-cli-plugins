@@ -1,0 +1,53 @@
+@startuml
+skinparam defaultFontName Microsoft YaHei
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundcorner 10
+skinparam ArrowColor #536882
+skinparam rectangleBorderColor #6985A4
+skinparam rectangleBackgroundColor #EAF2FC
+skinparam dpi 135
+skinparam nodesep 18
+skinparam ranksep 32
+title Phase 2  /  组合根与四个扩展点
+rectangle "Main" as main
+rectangle "CodePlugins / JSON" as code #FFEAD5
+rectangle "PluginLoader" as loader #FFEAD5
+rectangle "EditorHost" as host #FFEAD5
+rectangle "Registry" as reg #FFEAD5
+rectangle "CommandDispatcher" as router
+rectangle "ShapeFactory" as factory
+rectangle "SetCommand" as setter
+rectangle "EditorSession" as tree
+rectangle "Command" as cmd #D7F3E9
+rectangle "ShapeProvider" as shape #D7F3E9
+rectangle "AttributeHandler" as attr #D7F3E9
+rectangle "TreeDecorator" as label #D7F3E9
+rectangle "内置命令\nStatsCommand · DirCommand" as parsers
+rectangle "StandardShape\nBoxProvider" as defs
+rectangle "BoxAttributes\nfill · label" as attrs
+rectangle "BoxLabelPlugin\nModifiedStarPlugin" as labels
+main --> host
+main --> code : 选择
+code --> loader
+host --> loader
+loader --> reg : 校验后提交
+host --> router
+host --> factory
+host --> tree
+factory --> reg
+router --> reg
+tree --> reg
+router --> cmd
+factory --> shape
+setter --> attr
+tree --> label
+parsers .up.|> cmd
+defs .up.|> shape
+attrs .up.|> attr
+labels .up.|> label
+tree -left-> setter
+parsers -[hidden]right-> defs
+defs -[hidden]right-> attrs
+attrs -[hidden]right-> labels
+@enduml
