@@ -69,3 +69,21 @@ test("empty extension points use default behavior, decorators compose in order a
   registry.register("decorators", "invalid", { suffix: () => "\n" });
   assert.throws(() => session.tree(), /invalid tree suffix/);
 });
+
+test("bad plugin return values fail at the extension boundary and the next command still runs", async () => {
+  const { registry, dispatcher, session } = setup();
+  const before = session.state();
+  registry.register("commands", "bad", {
+    syntax: "bad", withoutDocument: true, run: () => ({ output: [], warnings: 42 as never }),
+  });
+  registry.register("shapes", "copy", {
+    syntax: "create copy <id>", create: () => session.requireDocument().find("a"),
+    read: () => session.requireDocument().find("a"),
+  });
+  registry.register("attributes", "broken", { ...paint, handles: () => "yes" as never });
+  assert.equal((await dispatcher.execute("bad")).error, "invalid command result: bad");
+  assert.equal((await dispatcher.execute("create copy c")).error, "invalid shape from provider: copy");
+  assert.equal((await dispatcher.execute("set a fill blue")).error, "invalid attribute match: a.fill");
+  assert.deepEqual(session.state(), before);
+  assert.equal((await dispatcher.execute("tree")).error, undefined);
+});

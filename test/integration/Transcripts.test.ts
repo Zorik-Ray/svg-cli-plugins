@@ -35,3 +35,18 @@ test("code and config: dir and stats match on a fixed cwd without output files",
   const expected = { output: await read("commands.out"), errors: "", status: 0 };
   for (const args of modes) assert.deepEqual(await CliHarness.run(input, directory, args), expected);
 });
+
+test("configured dir alone stays usable after loading errors, disabled commands stay unknown", async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), "svg-disabled-"));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const config = join(directory, "plugins.json");
+  await writeFile(config, JSON.stringify({ plugins: [
+    { module: "./absent" }, { module: resolve("plugins/stats"), enabled: false }, { module: resolve("plugins/dir") },
+  ] }));
+  const result = await CliHarness.run("dir\nstats\ninit\nhelp\n", directory, ["--config", config]);
+  assert.equal(result.status, 0);
+  assert.equal(result.errors, "error: plugin not found: ./absent\nerror: unknown command: stats\n");
+  assert.match(result.output, /^\[FILE\]  plugins.json\ncanvas 800x600 created/);
+  assert.match(result.output, /^dir$/m);
+  assert.doesNotMatch(result.output, /^stats$/m);
+});

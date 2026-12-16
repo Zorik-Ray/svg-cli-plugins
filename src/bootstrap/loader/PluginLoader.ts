@@ -1,6 +1,6 @@
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import { createRequire } from "node:module";
-import { dirname, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { ShapeRecord } from "../../domain/ShapeRecord.js";
 import type { Manifest, Options, Plugin, PluginContext } from "../../application/Extensions.js";
@@ -55,6 +55,9 @@ export class PluginLoader {
       document: this.document,
       register: (category, name, extension) => {
         try {
+          if (categories.includes(category) && this.registry.get(category, name)) {
+            throw new Error(`duplicate registration: ${category}/${name}`);
+          }
           staged.register(category, name, extension);
         } catch (error) {
           registrationError = error;
@@ -95,7 +98,13 @@ export class PluginLoader {
     }
     let name = entry.module;
     try {
-      const manifest = await this.readPackage(dirname(path));
+      // 本地包的 main 可指向独立构建目录，清单仍以安装目录为准。
+      let directory = dirname(path);
+      if (entry.module.startsWith(".") || isAbsolute(entry.module)) {
+        const local = resolve(dirname(config), entry.module);
+        if ((await stat(local).catch(() => undefined))?.isDirectory()) directory = local;
+      }
+      const manifest = await this.readPackage(directory);
       name = manifest.name ?? name;
       const loaded = await import(pathToFileURL(path).href);
       if (!Object.hasOwn(loaded, "default")) {
@@ -119,6 +128,10 @@ export class PluginLoader {
   }
 
   private names(manifest: Manifest): string[] {
+    if (typeof manifest !== "object" || Array.isArray(manifest) ||
+        Object.keys(manifest).some((key) => !categories.some((category) => category === key))) {
+      throw new Error("invalid plugin manifest");
+    }
     return categories.flatMap((category) => {
       const names = manifest[category] ?? [];
       if (!Array.isArray(names) || names.some((name) => typeof name !== "string")) {

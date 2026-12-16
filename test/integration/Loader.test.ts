@@ -98,3 +98,20 @@ test("invalid config is rejected before any modules load, built-ins still work",
     assert.equal(host.registry.all("shapes").length, 6);
   }
 });
+
+test("relative packages use their installed manifest even with an external build directory", async (t) => {
+  const root = await mkdtemp(join(tmpdir(), "svg-manifest-"));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const directory = join(root, "plugin");
+  await mkdir(directory);
+  await writeFile(join(root, "entry.mjs"), `export default { activate() {} };`);
+  await writeFile(join(directory, "package.json"), JSON.stringify({
+    name: "local", main: "../entry.mjs", contributes: { shapes: ["missing"] },
+  }));
+  const config = join(root, "plugins.json");
+  await writeFile(config, JSON.stringify({ plugins: [{ module: "./plugin" }] }));
+  const errors: string[] = [];
+  const host = new EditorHost(undefined, (message) => errors.push(message));
+  await host.loader.configure(config);
+  assert.deepEqual(errors, ["error: plugin manifest mismatch: local (declared: shapes/missing, registered: )"]);
+});

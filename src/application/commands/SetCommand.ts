@@ -13,7 +13,11 @@ export class SetCommand extends EditCommand {
   protected override apply(document: SvgDocument): string {
     const shape = document.find(this.id);
     const target = Object.freeze({ id: shape.id, tag: shape.tag, kind: shape.kind });
-    const matches = this.handlers.filter((handler) => handler.handles(target, this.name));
+    const matches = this.handlers.filter((handler) => {
+      const hit = handler.handles(target, this.name);
+      if (typeof hit !== "boolean") throw new Error(`invalid attribute match: ${this.id}.${this.name}`);
+      return hit;
+    });
     if (matches.length > 1) throw new Error(`ambiguous attribute: ${this.id}.${this.name}`);
     if (matches[0]) {
       const result = matches[0].apply(shape, this.name, this.value);

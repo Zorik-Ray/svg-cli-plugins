@@ -32,7 +32,9 @@ export class CommandDispatcher implements LineExecutor {
       if (!entry) throw new Error(`unknown command: ${name.value}`);
       if (!entry.withoutDocument) this.requireDocument();
       const result = await entry.run(new Arguments(tokens, entry.syntax));
-      if (!Array.isArray(result?.output) || result.output.some((line) => typeof line !== "string")) {
+      const lines = (value: unknown) => Array.isArray(value) && value.every((line) => typeof line === "string");
+      if (!lines(result?.output) || (result.warnings !== undefined && !lines(result.warnings)) ||
+          (result.error !== undefined && typeof result.error !== "string")) {
         throw new Error(`invalid command result: ${name.value}`);
       }
       return result;

@@ -4,6 +4,7 @@ import type { LineResult } from "./LineExecutor.js";
 
 export interface ShapeProvider {
   readonly syntax: string;
+  readonly element?: string;
   create(id: string, parameters: readonly string[]): Shape;
   read(id: string, record: ShapeRecord, children: readonly Shape[]): Shape;
 }

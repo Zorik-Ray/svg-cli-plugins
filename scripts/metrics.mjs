@@ -3,9 +3,12 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { parse } from "@babel/parser";
 import { basename } from "node:path";
 
-const [base = "final", head = "p2"] = process.argv.slice(2);
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
+const [base = "final", head = git("tag", "--list", "p2").trim() || "HEAD"] = process.argv.slice(2);
 const roles = {
+  StatsCommand: "按深度优先顺序统计图形", StatsPlugin: "注册统计命令",
+  DirCommand: "目录排序与格式化", DirPlugin: "注入目录适配器并注册命令",
+  Directory: "目录访问接口", NodeDirectory: "适配 Node 目录读取 API",
   Arguments: "命令参数计数与访问", Tokenizer: "逐行分词与引号处理", CommandDispatcher: "命令查找、前置条件与异常转换",
   Repl: "逐行执行、输出和中断处理", CliCommands: "内置命令语法和执行绑定", ShowPrinter: "属性列表排版", TreePrinter: "树线排版",
   Main: "选择启动方式并运行 REPL", EditorHost: "组装会话、注册表和适配器", CodePlugins: "代码装配清单",

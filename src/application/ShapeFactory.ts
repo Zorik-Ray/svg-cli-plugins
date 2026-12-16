@@ -15,11 +15,12 @@ export class ShapeFactory {
     const id = record.attributes.id;
     if (!id) throw new Error(`missing id on <${record.tag}>`);
     const marker = record.attributes["data-kind"];
-    const type = marker && this.registry.get("shapes", marker) ? marker : record.tag;
+    const marked = marker ? this.registry.get("shapes", marker) : undefined;
+    const type = marker && marked?.element === record.tag ? marker : record.tag;
     const provider = this.provider(type);
     const children = record.children.map((child) => this.fromRecord(child));
     const shape = provider.read(id, record, children);
-    if (shape.tag !== record.tag) throw new Error(`invalid SVG element for ${type}: ${record.tag}`);
+    if (shape?.tag !== record.tag) throw new Error(`invalid SVG element for ${type}: ${record.tag}`);
     return this.checked(shape, id, type);
   }
 
